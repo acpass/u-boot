@@ -12,6 +12,13 @@ config SYS_CONFIG_NAME
 config IMX_CONFIG
 	default "board/freescale/imx8mp_evk/imximage-8mp-lpddr4.cfg"
 
+config IMX8MP_LP_LA9310_V001
+	bool "Support LP_IMX8_LA9310_V001 (2 GiB LPDDR4 + LA9310)"
+	default n
+	help
+	  Select this option for the LP_IMX8_LA9310_V001 verification board
+	  with 2 GiB single-rank LPDDR4 and LA9310 baseband defaults.
+
 source "board/freescale/common/Kconfig"
 
 endif

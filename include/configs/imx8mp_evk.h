@@ -113,6 +113,15 @@
 		"booti ${loadaddr} - ${fdt_addr_r}"
 
 #else
+#ifdef CONFIG_IMX8MP_LP_LA9310_V001
+#define IMX8MP_MMCARGS_ENV \
+	"mmcargs=setenv bootargs ${jh_clk} ${mcore_clk} console=${console} root=${mmcroot} " \
+		"earlycon=ec_imx6q,0x30890000,115200 cpuidle.off=1 nohlt psci=force acpi=off mem=2016M\0"
+#else
+#define IMX8MP_MMCARGS_ENV \
+	"mmcargs=setenv bootargs ${jh_clk} ${mcore_clk} console=${console} root=${mmcroot}\0 "
+#endif
+
 #define CONFIG_EXTRA_ENV_SETTINGS		\
 	CONFIG_MFG_ENV_SETTINGS \
 	JAILHOUSE_ENV \
@@ -135,7 +144,7 @@
 	"mmcpart=1\0" \
 	"mmcroot=" CONFIG_MMCROOT " rootwait rw\0" \
 	"mmcautodetect=yes\0" \
-	"mmcargs=setenv bootargs ${jh_clk} ${mcore_clk} console=${console} root=${mmcroot}\0 " \
+	IMX8MP_MMCARGS_ENV \
 	"loadbootscript=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${bsp_script};\0" \
 	"bootscript=echo Running bootscript from mmc ...; " \
 		"source\0" \
@@ -194,6 +203,14 @@
 #define CONFIG_SYS_INIT_SP_ADDR \
 	(CONFIG_SYS_INIT_RAM_ADDR + CONFIG_SYS_INIT_SP_OFFSET)
 
+#ifdef CONFIG_IMX8MP_LP_LA9310_V001
+#define CONFIG_MMCROOT			"/dev/mmcblk2p2"  /* USDHC3 eMMC */
+
+/* LP_IMX8_LA9310_V001: 2 GiB single-rank LPDDR4 */
+#define CONFIG_SYS_SDRAM_BASE		0x40000000
+#define PHYS_SDRAM			0x40000000
+#define PHYS_SDRAM_SIZE			0x80000000	/* 2 GiB single-rank LPDDR4 */
+#else
 #define CONFIG_MMCROOT			"/dev/mmcblk1p2"  /* USDHC2 */
 
 /* Totally 6GB DDR */
@@ -205,6 +222,7 @@
 #define PHYS_SDRAM_2_SIZE		0x40000000	/* 1 GB */
 #else
 #define PHYS_SDRAM_2_SIZE		0xC0000000	/* 3 GB */
+#endif
 #endif
 
 #define CONFIG_MXC_UART_BASE		UART2_BASE_ADDR

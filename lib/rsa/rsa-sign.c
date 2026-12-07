@@ -19,7 +19,11 @@
 #include <openssl/err.h>
 #include <openssl/ssl.h>
 #include <openssl/evp.h>
+#include <openssl/opensslv.h>
+#if OPENSSL_VERSION_NUMBER < 0x40000000L && !defined(OPENSSL_NO_ENGINE)
 #include <openssl/engine.h>
+#define RSA_HAS_OPENSSL_ENGINE 1
+#endif
 
 static int rsa_err(const char *msg)
 {
@@ -101,6 +105,7 @@ err_cert:
 static int rsa_engine_get_pub_key(const char *keydir, const char *name,
 				  ENGINE *engine, EVP_PKEY **evpp)
 {
+#ifdef RSA_HAS_OPENSSL_ENGINE
 	const char *engine_id;
 	char key_id[1024];
 	EVP_PKEY *key = NULL;
@@ -147,6 +152,10 @@ static int rsa_engine_get_pub_key(const char *keydir, const char *name,
 	*evpp = key;
 
 	return 0;
+#else
+	fprintf(stderr, "OpenSSL ENGINE API not supported in this OpenSSL version\n");
+	return -ENOTSUP;
+#endif
 }
 
 /**
@@ -221,6 +230,7 @@ static int rsa_engine_get_priv_key(const char *keydir, const char *name,
 				   const char *keyfile,
 				   ENGINE *engine, EVP_PKEY **evpp)
 {
+#ifdef RSA_HAS_OPENSSL_ENGINE
 	const char *engine_id;
 	char key_id[1024];
 	EVP_PKEY *key = NULL;
@@ -274,6 +284,10 @@ static int rsa_engine_get_priv_key(const char *keydir, const char *name,
 	*evpp = key;
 
 	return 0;
+#else
+	fprintf(stderr, "OpenSSL ENGINE API not supported in this OpenSSL version\n");
+	return -ENOTSUP;
+#endif
 }
 
 /**
@@ -309,6 +323,7 @@ static int rsa_init(void)
 
 static int rsa_engine_init(const char *engine_id, ENGINE **pe)
 {
+#ifdef RSA_HAS_OPENSSL_ENGINE
 	const char *key_pass;
 	ENGINE *e;
 	int ret;
@@ -352,14 +367,20 @@ err_set_rsa:
 err_engine_init:
 	ENGINE_free(e);
 	return ret;
+#else
+	fprintf(stderr, "OpenSSL ENGINE API not supported in this OpenSSL version\n");
+	return -ENOTSUP;
+#endif
 }
 
 static void rsa_engine_remove(ENGINE *e)
 {
+#ifdef RSA_HAS_OPENSSL_ENGINE
 	if (e) {
 		ENGINE_finish(e);
 		ENGINE_free(e);
 	}
+#endif
 }
 
 static int rsa_sign_with_key(EVP_PKEY *pkey, struct padding_algo *padding_algo,
